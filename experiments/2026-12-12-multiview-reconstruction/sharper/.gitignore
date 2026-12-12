@@ -1,0 +1,4 @@
+cache/
+*.obj
+trellis_*_1024_cascade.glb
+h21_smoke.glb
