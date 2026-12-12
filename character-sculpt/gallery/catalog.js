@@ -355,5 +355,44 @@ const studies = [
         "Nine-angle neutral-clay orbit"
       ]
     ]
+  },
+  {
+    "id": "feltleather",
+    "title": "Swept felt, rolled sleeves and domed boots",
+    "date": "December 11, 2026",
+    "method": "GPT-6 (Astra) · Codex · Blender 5.2.1",
+    "change": "Built on Fable 2’s turn 10. The cap curls toward the wink, with staggered folds that fade around the crown. Each sleeve rolls back twice at the wrist. The boots have broader toes and a recessed waist. The grin lifts on one side and the palm closes around the waistband.",
+    "finding": "The front shows the open hook best. In profile the boots have a clearer dome and the hand looks fuller. High rear still exposes the shoulder joint, and the wink gets lost from below. Owner verdict pending.",
+    "path": "experiments/2026-12-11-felt-and-leather",
+    "images": [
+      [
+        "../../experiments/2026-12-11-felt-and-leather/Comparison-Color.jpg",
+        "Same camera and glaze, turn 10 left and turn 11 right"
+      ],
+      [
+        "../../experiments/2026-12-11-felt-and-leather/Turnaround-vs-Reference.jpg",
+        "Approved turnaround above, turn 11 below"
+      ],
+      [
+        "../../experiments/2026-12-11-felt-and-leather/Cap-Study.jpg",
+        "Cap in clay, matched fronts above and turn 11 at two more angles below"
+      ],
+      [
+        "../../experiments/2026-12-11-felt-and-leather/Comparison-Clay.jpg",
+        "Matched clay from the front, side, high rear and low three-quarter"
+      ],
+      [
+        "../../experiments/2026-12-11-felt-and-leather/Revisions.jpg",
+        "Three corrections to the brow, toe and grip"
+      ],
+      [
+        "../../experiments/2026-12-11-felt-and-leather/Angles.jpg",
+        "Orbit including the weak low view and the overhead silhouette"
+      ],
+      [
+        "../../experiments/2026-12-11-felt-and-leather/Studio-Hero.jpg",
+        "Turn 11 in glaze"
+      ]
+    ]
   }
 ];

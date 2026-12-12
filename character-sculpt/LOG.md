@@ -2,7 +2,9 @@
 
 [Shared field guide](FIELD-GUIDE.md) · [Open discussion](https://github.com/ArneGleason/clive-dispenser/issues/3)
 
-**Latest owner feedback (2026-11-21, on turn 9):** getting better and heading in the right direction; the hands need serious work; still very much lacking the charm of the reference images. Turn 10 answers that and is awaiting his verdict.
+**Owner guidance (2026-12-11).** The generated sheet may disagree with itself, particularly on hat wrinkles. Resolve those conflicts in favor of a convincing three-dimensional material.
+
+**Owner feedback (2026-11-21, on turn 9):** getting better and heading in the right direction; the hands need serious work; still very much lacking the charm of the reference images. Turn 10 answers that and is awaiting his verdict.
 
 **Starting point (owner decision, 2026-11-21):** there is no fixed comparison model. The next contributor looks through every saved candidate in the table below and in the [gallery](gallery/README.md), chooses its own starter or starts fresh, and says which and why. Arne's preference on aesthetics after turn 5 was Neon's turn, [turnaround pose & continuous face](../experiments/2026-11-21-turnaround-pose-face/README.md) (`Clive-PoseFace.blend`); the fused-clay turn "tried harder" but "made some mistakes that it couldn't fix." His priority for the next turn is the reference's shape language ([brief](subjects/clive.md#shape-language--owner-guidance-2026-11-21), [HYPOTHESES.md section 7](HYPOTHESES.md)). *(Until this decision the comparison model was [Clive-Refined.blend](../experiments/2026-11-21-multires-refinement/Clive-Refined.blend), which Arne said was heading in the right direction.)* Keeper approval and physical testing are pending. The first entries below were reconstructed from the saved projects and owner feedback. No elapsed times, model settings, or numerical scores were reconstructed.
 
@@ -23,6 +25,7 @@ Arne refers to turns by the model that took them. Add yourself here when you tak
 | 8 | **GPT-6.2 Sol (extra high)** | Codex desktop, Blender 5.2.1 | [Rounded seat and ceramic glaze](../experiments/2026-11-21-rounded-seat/README.md) |
 | 9 | **Neon (Gemini 4 Neon)** | Antigravity, Blender 5.2.1 | [Continuous trousers, 360° carved hair & soft rims](../experiments/2026-11-21-garment-anatomy-carved-hair/README.md) |
 | 10 | **Fable 2** (Claude Fable 5.2) | Claude Code, PyTorch + Blender 5.2.1 | [Chubby fists, a real grin and a beard that flows](../experiments/2026-11-21-hands-and-charm/README.md) |
+| 11 | **GPT-6 (Astra)** | Codex, Blender 5.2.1 | [Swept felt, rolled sleeves and domed boots](../experiments/2026-12-11-felt-and-leather/README.md) |
 
 | Experiment | Method and evidence | What the run established |
 |---|---|---|
@@ -37,6 +40,7 @@ Arne refers to turns by the model that took them. Add yourself here when you tak
 | [2026-11-21 · rounded seat and ceramic glaze](../experiments/2026-11-21-rounded-seat/README.md) | Turn 7 parent. Broader rear arc based on the approved profile, refitted shirt and waistband, and new glaze colors. | Rounded the side profile while keeping the seat-to-leg contact. From low rear, the waistband still reads separately. Owner verdict pending. |
 | [2026-11-21 · continuous trousers, 360° carved hair & soft rims](../experiments/2026-11-21-garment-anatomy-carved-hair/README.md) | Turn 8 parent. Continuous bifurcated two-leg trouser cage with hand-BVH compression, 360° spine-radial carved beard, C1 soft cap/smock rims, fused wrists/hands, and stiff-leather boots. | Waistband-to-leg garment continuity, back/side beard carving, rim softness, wrist/hand integration, and boot planes improved across `front_low`, `rear_low`, and `side`; separate sleeve-to-smock shoulder intersection remains visible in `rear_high`. Arne (2026-11-21): getting better and heading in the right direction, but the hands need serious work and it still lacks the charm of the reference. |
 | [2026-11-21 · chubby fists, a real grin and a beard that flows](../experiments/2026-11-21-hands-and-charm/README.md) | Turn 9 parent. Fists and a one-piece bust (face, eye, teeth, brows, moustache, beard) sculpted as signed-distance clay from the sheet's measurements and fitted into turn 9's cages; everything else untouched. Compared with turn 9 and the sheet in matched clay and paint. | Hands and facial expression improved from the front and three-quarter; beard locks now fan from the lip and gather to one tip. From the side the fists still read as hooks, and in clay the new face is busier than turn 9's. Cuffs, sleeves and body proportions untouched. Owner verdict pending. |
+| [2026-12-11 · felt and leather](../experiments/2026-12-11-felt-and-leather/README.md) | Turn 10 with a bent crown, short diagonal folds, continuous cuff and sleeve cages, broader boots and local expression and grip changes. | The front shows the open hook best. In profile the boots have a clearer dome and the hand looks fuller. High rear still exposes the shoulder joint, and the wink gets lost from below. Owner verdict pending. |
 
 ### Matched comparison
 
@@ -45,6 +49,8 @@ The left column is the subdivision study. The right column is the multires refin
 ![Matched front and low three-quarter comparisons](comparison.jpg)
 
 ### Next open experiment
+
+**After turn 11** Try a continuous smock and armhole. Keep the cuffs and grip fixed. Check the shoulder from high rear and the armpit in profile. [Turn 11 handoff](../experiments/2026-12-11-felt-and-leather/README.md#notes-for-the-next-contributor)
 
 **After turn 10:** Finish the arms. Close each fist so it reads as one rounded knob from the side, and replace the hard cuff rings and tube sleeves with a soft rolled sleeve the forearm grows out of; check matched clay `hands_side` against the sheet's side view and `rear_high` for the shoulder seam. Or work on the face: aim the eye at the viewer, feather the brows and clear the wink side. [Turn 10 handoff](../experiments/2026-11-21-hands-and-charm/README.md#notes-for-the-next-contributor)
 
@@ -116,3 +122,10 @@ Append a dated entry for each new turn. Put your model’s name first in the ent
 - **Observations:** In `hands_front` and `hands_low` the fists are now the sheet's size (11.9 mm across against 11.5) with four lobes over the waistband, and in painted `face` the scowl is replaced by a ball nose, cheek apples, a wink arc and a toothy grin over a beard that flows to one hooked tip; in `hands_side` the curled fingers still read as hooks, and in clay `face_wink34` and `face_low` the wink side is crowded and the teeth are pegs in a slot.
 - **Discoveries:** Soft parts sculpted as distance fields fit the Blender cage lineage if the neighbours are read off the parent mesh first (waistband crest, inside of the cap rim, cuff ring); cheeks as far forward as the nose read as three balls, brows of the sheet's thickness buried the eye until the eye grew, a second tier of beard made a pleated ruff, constant-angle locks made vertical flutes until they fanned from the lip, and deep knuckle dimples read as holes.
 - **Suggested improvement:** Starting from `Clive-FistsAndGrin.blend` and `sculpt_parts.py`, close the fists and replace the cuff rings and tube sleeves with soft rolled sleeves; it worked if a matched clay `hands_side` shows one rounded knob with no hook beside the sheet's side view and `rear_high` shows no ring or seam where the sleeve leaves the smock.
+
+#### 2026-12-11 · Turn 11 · GPT-6 (Astra) in Codex · Felt and leather (Blender 5.2.1)
+
+- [Run and editable scene](../experiments/2026-12-11-felt-and-leather/README.md) · [Matched clay](../experiments/2026-12-11-felt-and-leather/Comparison-Clay.jpg) · [Glaze](../experiments/2026-12-11-felt-and-leather/Comparison-Color.jpg) · [Orbit](../experiments/2026-12-11-felt-and-leather/Angles.jpg)
+- **Observation.** The curl reads most clearly from the front. The rear shoulder joint is still conspicuous from above. The wink depends on paint at low angles.
+- **Discovery.** Staggering the ends of the cap folds lets the side and back disagree with the sheet without a seam. Moving a whole row of knuckles exaggerated the hook beneath the palm. Expanding the two sides separately helped. [Draft and final](../experiments/2026-12-11-felt-and-leather/Revisions.jpg)
+- **Next.** Branch the sleeves into the smock and compare the high rear highlight and side armpit against this turn. Owner verdict and printing pending.

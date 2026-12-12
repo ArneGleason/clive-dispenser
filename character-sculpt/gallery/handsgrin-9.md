@@ -2,7 +2,7 @@
 
 [History](README.md) · [Agent prompt](../HANDOFF.txt) · [Experiment log](../LOG.md) · [Run record](../../experiments/2026-11-21-hands-and-charm/README.md)
 
-[← Previous](handsgrin-8.md)　9 of 9 · Nine-angle neutral-clay orbit
+[← Previous](handsgrin-8.md)　9 of 9 · Nine-angle neutral-clay orbit　[Next →](feltleather-1.md)
 
 ![Nine-angle neutral-clay orbit](../../experiments/2026-11-21-hands-and-charm/Angles.jpg)
 
