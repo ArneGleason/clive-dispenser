@@ -18,10 +18,10 @@ images = {k: Image.open(f'{d}/{k}.png').convert('RGBA') for k in ['front', 'left
 t = time.time()
 pipe = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained('tencent/Hunyuan3D-2mv', subfolder=sub,
         variant='fp16', device=device, dtype=torch.float32)
-pipe.to(device, torch.float32)   # the turbo VAE otherwise stays fp16
-print('loaded', round(time.time() - t), 's on', device, flush=True)
 if 'turbo' in sub or 'fast' in sub:
-    pipe.enable_flashvdm(mc_algo='mc')
+    pipe.enable_flashvdm(mc_algo='mc')   # swaps in an fp16 turbo VAE, so cast after this
+pipe.to(device, torch.float32)
+print('loaded', round(time.time() - t), 's on', device, flush=True)
 t = time.time()
 mesh = pipe(image=images, num_inference_steps=steps, octree_resolution=octree, num_chunks=20000,
             guidance_scale=guidance, generator=torch.manual_seed(seed), output_type='trimesh')[0]
