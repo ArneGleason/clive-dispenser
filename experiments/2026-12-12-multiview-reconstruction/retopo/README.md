@@ -10,14 +10,31 @@ turns it into a light, editable all-quad cage. Multires on top of the cage bring
 
 | File | What it is |
 |---|---|
-| `B_quadwild_creases_fixed.blend` | The result. The cage (`B_quad_cage`) carries a live Multires modifier: viewport level 2, render and sculpt level 4. The original mesh is hidden in the same file. |
 | `B_quadwild_creases_fixed.obj` | The bare cage: 6,580 quads and 2 triangles, Y up, face toward +Z |
 | `creases/B_creases_base.obj`, `creases/B_creases.sharp` | The rebuilt crease lines: a QuadWild `.sharp` file on the triangle mesh it refers to |
 | `RETOPO-QUADWILD-2.jpg` | How the crease-guided cage compares with QuadWild without crease lines, and the lines themselves |
 | `RETOPO-FIXED.jpg` | The worst flip spots before and after the fix, and the full fixed cage |
+| `viewer.html` | A self-contained, offline 3D viewer (12 MB, no Blender needed): the cage at Multires levels 0–3 and the original. Keys 0–3, O, W (quad wireframe), S (flat shading), F (front view). Screenshots in `VIEWER.jpg`. |
+| `RETOPO-QUADWILD.jpg` | The earlier comparison: QuadriFlow, Instant Meshes and QuadWild with and without its own crease detection |
 
-The Multires result exported as an OBJ is 112 MB, which is over GitHub's file limit. It lives in
-the `.blend` instead; `multires.py` writes the OBJ when you rebuild.
+Only the low-level cage and the original are stored. The Multires levels are rebuilt rather than kept:
+`multires.py` writes a `.blend` with the cage carrying a live Multires modifier, fitted to the original
+and with the original hidden, plus the level-4 result as an OBJ (112 MB). From this folder, with the bpy
+environment's Python:
+
+```bash
+python multires.py ../raw/full_s7_o384.glb B_quadwild_creases_fixed.obj B_quadwild_creases_fixed 4
+```
+
+`compact_blend.py` then drops the subdivision-only comparison copy and saves it compressed (about
+40 MB). An earlier commit of this PR has that `.blend`; it was taken out of the branch tip because it
+stores baked subdivision levels.
+
+`viewer.html` is the one place where subdivided levels are stored, so the result can be looked at
+without Blender. To rebuild it: `viewer_build/export_levels.py` (bpy) writes levels 0–3 from the
+`.blend`, `viewer_build/export_original.py` writes the original cut down to 400k triangles, and
+`viewer_build/build_viewer.py` packs both into the page with `viewer_build/template.html`. The exported
+buffers (`viewer_build/data/`, 22 MB) are not committed.
 
 ## Numbers
 
@@ -28,6 +45,9 @@ measurements are symmetric and sampled (`distance.py`).
 |---|---|---|---|---|---|
 | Crease-guided cage, straight from QuadWild | 6,580 quads + 2 tris | 0.14% | 0.33% | 57 | 26 |
 | The same cage after `fix_flips.py` | 6,580 quads + 2 tris | 0.13% | 0.31% | 0 | 0 |
+| Fixed cage + Multires level 1 | 26k quads | 0.06% | 0.13% | | |
+| Fixed cage + Multires level 2 | 105k quads | 0.05% | 0.10% | | |
+| Fixed cage + Multires level 3 | 421k quads | 0.05% | 0.09% | | |
 | Fixed cage + Multires level 4 | 1.68M quads | 0.05% | 0.09% | | |
 
 Checks on the fixed cage (`cage_check.py`): no holes, no non-manifold edges, no sliver faces, and no
