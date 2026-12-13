@@ -2,7 +2,7 @@
 
 Back to generated meshes only: newer/higher-resolution models run locally (M5 Max, 128 GB, MPS).
 Every mesh is put in the 2mv frame (Y up, face +Z, height -1..1, largest component, at most
-1.5M faces) by `normalize.py`, then rendered with `hybrid/run_render.sh` (clay views + head
+1.5M faces) by `normalize.py`, then rendered with `run_render.sh` (clay views + head
 close-ups) into `sharper/<name>/` with `compare_full.jpg` and `compare_head.jpg`.
 `summary_full.jpg` and `summary_heads.jpg` put every candidate side by side.
 
