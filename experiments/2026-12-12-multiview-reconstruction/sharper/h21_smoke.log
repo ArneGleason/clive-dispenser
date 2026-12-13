@@ -1,0 +1,16 @@
+2026-12-12 14:49:43,232 - hy3dgen.shapgen - INFO - Try to load model from local path: /Users/arnegleason/.cache/hy3dgen/tencent/Hunyuan3D-2.1/hunyuan3d-dit-v2-1
+2026-12-12 14:49:43,233 - hy3dgen.shapgen - INFO - Loading model from /Users/arnegleason/.cache/hy3dgen/tencent/Hunyuan3D-2.1/hunyuan3d-dit-v2-1/model.fp16.ckpt
+using moe
+using moe
+using moe
+using moe
+using moe
+using moe
+PointCrossAttentionEncoder INFO: pc_sharpedge_size is zero
+loaded 8 s on mps
+Diffusion Sampling::   0%|          | 0/5 [00:00<?, ?it/s]/Users/arnegleason/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/contextlib.py:105: FutureWarning: `torch.backends.cuda.sdp_kernel()` is deprecated. In the future, this context manager will be removed. Please see `torch.nn.attention.sdpa_kernel()` for the new context manager, with updated signature.
+  self.gen = func(*args, **kwds)
+Diffusion Sampling::  20%|██        | 1/5 [00:03<00:14,  3.57s/it]Diffusion Sampling::  40%|████      | 2/5 [00:06<00:09,  3.28s/it]Diffusion Sampling::  60%|██████    | 3/5 [00:09<00:06,  3.21s/it]Diffusion Sampling::  80%|████████  | 4/5 [00:12<00:03,  3.16s/it]Diffusion Sampling:: 100%|██████████| 5/5 [00:16<00:00,  3.16s/it]Diffusion Sampling:: 100%|██████████| 5/5 [00:16<00:00,  3.20s/it]
+Volume Decoding:   0%|          | 0/849 [00:00<?, ?it/s]Volume Decoding:  65%|██████▌   | 552/849 [00:00<00:00, 5516.85it/s]Volume Decoding: 100%|██████████| 849/849 [00:00<00:00, 5523.28it/s]
+generated 74 s
+sharper/h21_smoke.glb 167439 verts 335022 faces

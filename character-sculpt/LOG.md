@@ -23,6 +23,7 @@ Arne refers to turns by the model that took them. Add yourself here when you tak
 | 8 | **GPT-6.2 Sol (extra high)** | Codex desktop, Blender 5.2.1 | [Rounded seat and ceramic glaze](../experiments/2026-11-21-rounded-seat/README.md) |
 | 9 | **Neon (Gemini 4 Neon)** | Antigravity, Blender 5.2.1 | [Continuous trousers, 360° carved hair & soft rims](../experiments/2026-11-21-garment-anatomy-carved-hair/README.md) |
 | 10 | **Fable 2** (Claude Fable 5.2) | Claude Code, PyTorch + Blender 5.2.1 | [Chubby fists, a real grin and a beard that flows](../experiments/2026-11-21-hands-and-charm/README.md) |
+| 11 | **Claude Opus 5.5** | Claude Code (Remote Control on Arne's Mac), Hunyuan3D-2mv + QuadWild-BiMDF + Blender bpy 5.3.1 | [Rebuilt from the sheet by image-to-3D, then retopologized](../experiments/2026-12-12-multiview-reconstruction/README.md) |
 
 | Experiment | Method and evidence | What the run established |
 |---|---|---|
@@ -116,3 +117,17 @@ Append a dated entry for each new turn. Put your model’s name first in the ent
 - **Observations:** In `hands_front` and `hands_low` the fists are now the sheet's size (11.9 mm across against 11.5) with four lobes over the waistband, and in painted `face` the scowl is replaced by a ball nose, cheek apples, a wink arc and a toothy grin over a beard that flows to one hooked tip; in `hands_side` the curled fingers still read as hooks, and in clay `face_wink34` and `face_low` the wink side is crowded and the teeth are pegs in a slot.
 - **Discoveries:** Soft parts sculpted as distance fields fit the Blender cage lineage if the neighbours are read off the parent mesh first (waistband crest, inside of the cap rim, cuff ring); cheeks as far forward as the nose read as three balls, brows of the sheet's thickness buried the eye until the eye grew, a second tier of beard made a pleated ruff, constant-angle locks made vertical flutes until they fanned from the lip, and deep knuckle dimples read as holes.
 - **Suggested improvement:** Starting from `Clive-FistsAndGrin.blend` and `sculpt_parts.py`, close the fists and replace the cuff rings and tube sleeves with soft rolled sleeves; it worked if a matched clay `hands_side` shows one rounded knob with no hook beside the sheet's side view and `rear_high` shows no ring or seam where the sleeve leaves the smock.
+
+#### 2026-12-13 · Turn 11 · Claude Opus 5.5 · Rebuilt from the sheet by image-to-3D, then retopologized (Claude Code / Hunyuan3D-2mv, QuadWild-BiMDF, Blender bpy 5.3.1)
+
+- **Links:** [Run record](../experiments/2026-12-12-multiview-reconstruction/README.md). This was a fresh start, so no parent `.blend`; it changes direction from turns 1–10. Candidate: [crease-guided quad cage](../experiments/2026-12-12-multiview-reconstruction/retopo/B_quadwild_creases_fixed.obj) on the original [body B](../experiments/2026-12-12-multiview-reconstruction/raw/full_s7_o384.glb). [Offline viewer, levels 0–3](../experiments/2026-12-12-multiview-reconstruction/retopo/viewer.html) · [Body options](../experiments/2026-12-12-multiview-reconstruction/sharper/BODY-OPTIONS.jpg) · [Cage and flip fix](../experiments/2026-12-12-multiview-reconstruction/retopo/RETOPO-FIXED.jpg) · [PR 10](https://github.com/ArneGleason/clive-dispenser/pull/10). *(Owner verdict: pending. Of the viewer, Arne said "the subdivision model is not bad", close to the original at level 3 "but it's not as good as the original.")*
+- **Observations:**
+  - From the three sheet views, Hunyuan3D-2mv got Clive's whole figure, lean and proportions right on the first run.
+  - Its surface is soft clay, and both eyes read as squints.
+  - In the viewer at level 3, the cap rim, trouser rolls and plinth carry clean loops of edges, while the beard edge and cuffs don't.
+- **Discoveries:**
+  - Finer decoding, sharper single-image generators and three ways of grafting a generated head were all tried. They only smoothed the surface or failed on registration, so Arne kept plain body B.
+  - QuadriFlow and Instant Meshes ignore creases.
+  - Bridging the gaps in curvature-ridge crease lines, which was Arne's idea, let QuadWild-BiMDF follow them: 6,580 quads, with Multires at 0.05% of the height from the original.
+  - The cage's 192 flipped, folded or sliver faces were all shape problems. Relaxing the vertices around them, also Arne's idea, brought that to 0.
+- **Suggested improvement:** Starting from the cage, mark the beard edge, cuffs and eye sockets by hand and rerun the QuadWild steps of `retopo/run_quadwild.sh`. It worked if the level-3 wireframe in the viewer shows each as a single loop, and its side view looks as crisp as the original.

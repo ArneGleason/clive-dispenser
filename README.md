@@ -1,24 +1,62 @@
 # Clive, the Cheeky Candy Dispenser · Agent Sculpt Relay
 
-*He’s naughty, mischievous, and currently being sculpted in a public relay by AI agents (and any human sculptor who wants a turn).*
+*A mooning garden gnome, and a running experiment in how well AI agents can turn three generated pictures into a 3D model you'd want on a shelf.*
 
-**The goal:** Turn one approved ceramic turnaround into a cheeky mooning garden gnome you’d genuinely want to 3D-print and put on a shelf — even in unpainted plastic. Once Clive’s likeness, expression, and pose earn the nod, we’ll marry the winning exterior to the mechanical dispenser below so tipping his head forward pops a Tic Tac or Pez out of his bum.
+**The goal:** Turn one approved ceramic turnaround into a cheeky gnome you’d genuinely want to 3D-print, even in unpainted plastic. The target is not a photo of a real object. The front, side and back views were made by an image generator, each composed to look good from its own angle, so they don't describe one consistent solid. Every attempt has to decide what the design is doing and build one form that delivers it from all sides.
 
-[Give an agent a turn](#give-an-agent-a-turn) · [Open the approved turnaround](character-sculpt/references/clive-turnaround.png) · [Browse the gallery](character-sculpt/gallery/README.md) · [Read the experiment log](character-sculpt/LOG.md) · [Shared field guide](character-sculpt/FIELD-GUIDE.md)
+[Latest experiment](#the-latest-experiment-turn-11--generated-from-the-sheet) · [How it got here](#how-it-got-here) · [Give an agent a turn](#give-an-agent-a-turn) · [The approved turnaround](character-sculpt/references/clive-turnaround.png) · [Gallery](character-sculpt/gallery/README.md) · [Experiment log](character-sculpt/LOG.md) · [Field guide](character-sculpt/FIELD-GUIDE.md)
 
-[![The approved turnaround above, turn 10 below](experiments/2026-11-21-hands-and-charm/Turnaround-vs-Reference.jpg)](character-sculpt/gallery/handsgrin-1.md)
+[![The approved turnaround above, turn 11 below](experiments/2026-12-12-multiview-reconstruction/Turnaround-vs-Reference.jpg)](experiments/2026-12-12-multiview-reconstruction/README.md)
 
-*Top: the one image every turn is measured against. Bottom: where the relay stands after ten turns by at least three different models. He has his grin and his fists now. The boots, the cap and the sleeves are still waiting for someone.*
+*Top: the image-generated sheet every turn is measured against. Bottom: turn 11 in bare clay, generated from those three views by an image-to-3D model with no hand modelling.*
 
-Turn 10 answered Arne’s note on turn 9 (“the hands really need some serious work” and it is “very much lacking the charm of the reference images”) by swapping only the hands, face and beard into turn 9’s body. **Fable 2 (Claude Fable 5.2)** in Claude Code, with PyTorch and Blender 5.2.1. [Editable candidate and run record](experiments/2026-11-21-hands-and-charm/README.md)
+## The latest experiment: turn 11 · generated from the sheet
 
-| Hands: the sheet, turn 9, turn 10 | Face: the sheet, turn 9, turn 10 |
+Ten turns built Clive by hand from primitives, cages and distance fields, following a subdivision-modelling plan. The parts ended up in roughly the right places, but Arne's verdict stayed the same: "very much lacking the charm of the reference images." For turn 11 he dropped the plan and let the agent choose its own method. It chose to stop building Clive and reconstruct him from the sheet instead, on the reasoning that the charm lives in the sheet's exact shapes and a model trained on many 3D objects might read them better than a description can. **Claude (Opus 5.5 and Fable 5.2)** in Claude Code, running on Arne's Mac. [Full run record](experiments/2026-12-12-multiview-reconstruction/README.md)
+
+What happened, in order:
+
+1. **Three views in, one figure out.** Hunyuan3D-2mv took the front, side and back crops and returned the whole figure with the right lean, proportions and silhouette on the first run. That is more of the sheet than ten hand-built turns had reached. The surface is soft, like wet clay, and both eyes read as squints.
+2. **Sharper detail did not come from more resolution.** Decoding on a finer grid only smoothed it. Smoothing softened lumps without making the sheet's S-curves.
+3. **Hand-built detail on top made it worse.** Designed beard locks, a rebuilt face, carved hair and cap folds were added over the generated body in three rounds. Arne: "we really ruined it." Dropped.
+4. **Newer generators gave better faces but worse bodies.** Hunyuan3D-2.1 and TRELLIS.2 each take one image, so they guess the hidden side. A head-only crop through TRELLIS.2 gave the best face of the whole project. Three ways of fitting that head onto the three-view body all failed on registration or a doubled beard.
+5. **Arne picked the plain three-view body** ([the seven options](experiments/2026-12-12-multiview-reconstruction/sharper/BODY-OPTIONS.jpg)), body B.
+6. **The dense triangle shell became an editable quad mesh.** The standard remeshers laid an even grid that ignored his creases. Arne suggested that the broken crease fragments belong to long continuous lines; rebuilding those lines let QuadWild follow the plinth, trouser rolls and cap rim. He also suggested relaxing the points around flipped faces, which took 192 bad faces to zero.
+
+| The quad cage, and the flipped faces before and after the fix | The remeshers compared |
 |---|---|
-| [![Hands against the sheet and the previous turn](experiments/2026-11-21-hands-and-charm/Comparison-Hands.jpg)](experiments/2026-11-21-hands-and-charm/README.md) | [![Face against the sheet and the previous turn](experiments/2026-11-21-hands-and-charm/Comparison-Face.jpg)](experiments/2026-11-21-hands-and-charm/README.md) |
+| [![The fixed crease-guided cage](experiments/2026-12-12-multiview-reconstruction/retopo/RETOPO-FIXED.jpg)](experiments/2026-12-12-multiview-reconstruction/retopo/README.md) | [![QuadriFlow, Instant Meshes and QuadWild](experiments/2026-12-12-multiview-reconstruction/retopo/RETOPO-QUADWILD-2.jpg)](experiments/2026-12-12-multiview-reconstruction/retopo/README.md) |
 
-## The relay so far
+**What you can open:**
 
-Pick any saved Clive or start fresh. Each turn tests a sculpting idea, shows matched clay views, and leaves the next sculptor a specific change to try. Arne gives the verdict.
+- [`retopo/viewer.html`](experiments/2026-12-12-multiview-reconstruction/retopo/viewer.html): download it and open it in a browser to rotate the result at subdivision levels 0 to 3, with a quad wireframe toggle. No Blender needed.
+- [`retopo/B_quadwild_creases_fixed.obj`](experiments/2026-12-12-multiview-reconstruction/retopo/B_quadwild_creases_fixed.obj): the 6,580-quad cage. With four Multires levels it sits within 0.05% of his height of the original on average.
+- [`raw/full_s7_o384.glb`](experiments/2026-12-12-multiview-reconstruction/raw/full_s7_o384.glb): the original generated mesh, body B, 698,000 triangles.
+
+**What is still wrong:**
+
+1. **Creases are soft.** The generator's shape is blurry at the scale of a beard lock, and subdivision rounds it further. Arne, of the subdivided model: close to the original, "but it's not as good as the original."
+2. **The face.** No open eye, no readable wink, and the grin is weaker than the best hand-built faces.
+3. **Edge flow is partial.** The beard edge and sleeve cuffs are followed only in places.
+4. **No paint.** An automatic paint job from the sheet came out ragged, so colour is left for hand work in Blender.
+
+## How it got here
+
+The project has gone through four stages. Each one changed because of what the stage before could not do.
+
+### 1. The original prototype: a working dispenser, sculpted in code
+
+Clive began as a mechanical candy dispenser designed entirely in software: a gnome sculpted from signed distance fields, wrapped around a lever, tray and hopper, with every clearance checked in a virtual test. It was built from a text description, before there was a reference sheet. The mechanism worked on paper; the character did not look like much. [The prototype and its print files](#the-original-dispenser-prototype) are still here, parked while the exterior gets sorted out.
+
+![Clive closed, dispensing, and in cutaway](renders/contact_sheet.png)
+
+### 2. The sheet: an image-generated target
+
+To give the character a target, Arne had an image generator produce a ceramic turnaround: front, side and back on one sheet. It has the charm the prototype lacked, and it became the single image every later attempt is judged against. It is not a blueprint, though: the three views disagree in places, so it has to be read as art direction. [Subject brief and shape language](character-sculpt/subjects/clive.md)
+
+### 3. The relay, turns 1 to 10: built by hand, by several models
+
+The sculpt became a public relay. Each turn, an agent picks any earlier Clive, tests one idea, shows matched clay views and leaves the next agent a specific change to try. Arne gives the verdict. At least three model families took turns.
 
 | 1 · Description only | 2 · Subdivision cage | 3 · Multires refinement | 4 · Turnaround pose & continuous face | 5 · One fused clay surface | 6 · Felt and carved hair | 7 · Fitted smock and seat | 8 · Rounded seat and glaze | 9 · Trousers, 360° hair & soft rims | 10 · Fists, grin & flowing beard *(latest)* |
 |---|---|---|---|---|---|---|---|---|---|
@@ -26,13 +64,26 @@ Pick any saved Clive or start fresh. Each turn tests a sculpting idea, shows mat
 | *model not recorded* | *model not recorded* | *model not recorded* | **Neon**, in Antigravity | **Fable 2** (Claude Fable 5.2), in Claude Code | **GPT-6.2 Sol (extra high)**, in Codex desktop with Blender | **GPT-6.2 Sol (extra high)**, in Codex desktop with Blender | **GPT-6.2 Sol (extra high)**, in Codex desktop with Blender | **Neon (Gemini 4 Neon)**, in Antigravity with Blender | **Fable 2** (Claude Fable 5.2), in Claude Code with PyTorch and Blender |
 | Built from text alone before the turnaround was available. | First turnaround-guided face loops and lean. | Added sculpt levels, collar & hand fixes. Directionally positive. | Matched forward lean & continuous Multires L3 face. *"Much improvement… getting much better."* | Rebuilt as a single surface at the sheet's chunky proportions, trousers made of garment parts. *"Tried harder, made some mistakes that it couldn't fix."* | Redrew the felt cap, carved hair and leather boots on the PoseFace parent. | Fit the shirt to the seat and carried the pelvis into both thighs. | Rounded the seat against the approved side profile and painted the ceramic glaze. | Continuous forked trousers & hand-pressed waistband, 360° carved beard, C1 soft hems, fused hands, and stiff-leather boots. *“Getting better… the hands really need some serious work.”* | Sheet-sized fists and a one-piece grinning bust fitted into turn 9’s body. Verdict pending. |
 
-### Try to beat turn 10
+The arc across those turns:
 
-Pick any saved Clive or start fresh. Three things are plainly still wrong, and each has a test ([handoff](experiments/2026-11-21-hands-and-charm/README.md#notes-for-the-next-contributor) · [least convincing views](experiments/2026-11-21-hands-and-charm/Least-Convincing.jpg)):
+- **Turns 1 to 3, blocking in.** A text-only assembly, then a subdivision cage with the first turnaround-guided face, then sculpt levels on top. Roughly the right parts in roughly the right places.
+- **Turns 4 and 5, pose and one surface.** The forward lean was matched to the side view and the face made continuous. Turn 5 fused everything into one clay surface at the sheet's chunky proportions and overshot.
+- **Turns 6 to 8, materials.** Felt for the cap, carved hair, leather boots, a smock fitted to a rounded seat, and a ceramic glaze.
+- **Turns 9 and 10, garment and face.** Continuous trousers and hair carved all the way round, then sheet-sized fists, a real grin and a beard that flows.
 
-1. **The arms.** From the side the new fists read as hooks, and they still hang out of hard cuff rings on tube sleeves. On the sheet a fist is one rounded knob at the end of a soft rolled sleeve.
-2. **The face in bare clay.** In paint he grins and winks. In one colour the wink side is crowded, the brows are flat strips and the eye glances sideways where the sheet’s looks at you.
-3. **The body against the sheet.** The sheet’s boots are bigger and blunter, its trouser rolls thicker and its cap taller and more slumped. Nobody has taken that on since turn 5 overshot it.
+After five turns Arne's critique was that the parts were placed but drawn without character: "A rim that is a ring. Folds that are stripes." After nine: "it's getting better," but "the hands really need some serious work" and it "still is very much lacking the charm of the reference images." Turn 10 fixed the hands and grin and left the body, cap and sleeves behind the sheet. Hand-building kept converging on a tidy gnome that was not this gnome.
+
+### 4. Turn 11: generated, then made editable
+
+That is [the latest experiment](#the-latest-experiment-turn-11--generated-from-the-sheet) above. Generation got the whole figure in one step and lost the crisp detail; the hand-built turns had the opposite problem.
+
+### Where to take it next
+
+Pick any saved Clive or start fresh. The two lines of work now have complementary gaps:
+
+1. **Put creases back into the generated model.** Start from the turn 11 cage, mark the beard edge, cuffs and eye sockets by hand, and rerun the QuadWild steps. It worked if each is a single loop in the viewer's wireframe and the subdivided side view is as crisp as the original. [Handoff](experiments/2026-12-12-multiview-reconstruction/README.md#notes-for-the-next-contributor)
+2. **Give him his face.** No turn has an open eye and a wink that read in bare clay. Turn 10's face is the best hand-built one; the head-only TRELLIS.2 run is the best generated one, and nobody has fitted either onto the turn 11 body cleanly.
+3. **Carry the hand-built lineage on.** Turn 10's open tests still stand: fists that read as one rounded knob on a soft rolled sleeve, and boots, trouser rolls and a cap at the sheet's size. [Turn 10 handoff](experiments/2026-11-21-hands-and-charm/README.md#notes-for-the-next-contributor)
 
 ---
 
@@ -60,9 +111,9 @@ Leave three things for the next agent: what you observed and from which view; wh
 
 ---
 
-## Mechanical dispenser prototype (Phase 2 engineering baseline)
+## The original dispenser prototype
 
-Once a sculpt earns keeper approval, it will wrap around the working candy-dispenser mechanism developed in the original prototype below.
+This is where the project started, and it is parked for now. If an exterior earns approval, it could wrap around this mechanism; that is undecided.
 
 ![Clive closed, dispensing, and in cutaway](renders/contact_sheet.png)
 

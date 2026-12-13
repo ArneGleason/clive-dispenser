@@ -1,0 +1,51 @@
+============================================================
+TRELLIS.2 on Apple Silicon
+============================================================
+
+Loading pipeline...
+[SPARSE] Conv backend: none; Attention backend: sdpa
+[ATTENTION] Using backend: sdpa
+Loading weights:   0%|          | 0/415 [00:00<?, ?it/s]Loading weights: 100%|██████████| 415/415 [00:00<00:00, 13062.54it/s]
+/Users/arnegleason/code/github.com/arnegleason/_tools/trellis-mac/.venv/lib/python3.11/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+/Users/arnegleason/code/github.com/arnegleason/_tools/trellis-mac/.venv/lib/python3.11/site-packages/timm/models/registry.py:4: FutureWarning: Importing from timm.models.registry is deprecated, please import via timm.models
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.models", FutureWarning)
+Loading weights:   0%|          | 0/754 [00:00<?, ?it/s]Loading weights: 100%|██████████| 754/754 [00:00<00:00, 12019.57it/s]
+Loaded in 73s
+Device: MPS
+Input: /Users/arnegleason/code/github.com/arnegleason/clive-dispenser/experiments/2026-12-12-multiview-reconstruction/inputs/left.png (530x840)
+
+Generating 3D model (pipeline=1024_cascade, seed=42)...
+Sampling sparse structure:   0%|          | 0/12 [00:00<?, ?it/s]Sampling sparse structure:   8%|▊         | 1/12 [00:02<00:23,  2.14s/it]Sampling sparse structure:  17%|█▋        | 2/12 [00:06<00:31,  3.17s/it]Sampling sparse structure:  25%|██▌       | 3/12 [00:10<00:32,  3.58s/it]Sampling sparse structure:  33%|███▎      | 4/12 [00:14<00:29,  3.72s/it]Sampling sparse structure:  42%|████▏     | 5/12 [00:17<00:26,  3.80s/it]Sampling sparse structure:  50%|█████     | 6/12 [00:22<00:23,  3.92s/it]Sampling sparse structure:  58%|█████▊    | 7/12 [00:26<00:19,  3.92s/it]Sampling sparse structure:  67%|██████▋   | 8/12 [00:29<00:15,  3.93s/it]Sampling sparse structure:  75%|███████▌  | 9/12 [00:33<00:11,  3.93s/it]Sampling sparse structure:  83%|████████▎ | 10/12 [00:37<00:07,  3.92s/it]Sampling sparse structure:  92%|█████████▏| 11/12 [00:39<00:03,  3.30s/it]Sampling sparse structure: 100%|██████████| 12/12 [00:41<00:00,  2.96s/it]Sampling sparse structure: 100%|██████████| 12/12 [00:41<00:00,  3.49s/it]
+Sampling shape SLat:   0%|          | 0/12 [00:00<?, ?it/s]/Users/arnegleason/code/github.com/arnegleason/_tools/trellis-mac/TRELLIS.2/trellis2/modules/sparse/basic.py:283: UserWarning: The operator 'aten::segment_reduce' is not currently supported on the MPS backend and will fall back to run on the CPU. This may have performance implications. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/mps/MPSFallback.mm:34.)
+  red = torch.segment_reduce(red, reduce=op, lengths=self.seqlen)
+Sampling shape SLat:   8%|▊         | 1/12 [00:04<00:44,  4.06s/it]Sampling shape SLat:  17%|█▋        | 2/12 [00:07<00:39,  3.94s/it]Sampling shape SLat:  25%|██▌       | 3/12 [00:11<00:35,  3.91s/it]Sampling shape SLat:  33%|███▎      | 4/12 [00:15<00:30,  3.85s/it]Sampling shape SLat:  42%|████▏     | 5/12 [00:19<00:26,  3.84s/it]Sampling shape SLat:  50%|█████     | 6/12 [00:23<00:23,  3.86s/it]Sampling shape SLat:  58%|█████▊    | 7/12 [00:26<00:19,  3.82s/it]Sampling shape SLat:  67%|██████▋   | 8/12 [00:30<00:15,  3.85s/it]Sampling shape SLat:  75%|███████▌  | 9/12 [00:34<00:11,  3.87s/it]Sampling shape SLat:  92%|█████████▏| 11/12 [00:36<00:02,  2.51s/it]Sampling shape SLat: 100%|██████████| 12/12 [00:38<00:00,  2.35s/it]Sampling shape SLat: 100%|██████████| 12/12 [00:38<00:00,  3.22s/it]
+Sampling shape SLat:   0%|          | 0/12 [00:00<?, ?it/s]Sampling shape SLat:   8%|▊         | 1/12 [00:12<02:20, 12.76s/it]Sampling shape SLat:  17%|█▋        | 2/12 [00:25<02:06, 12.63s/it]Sampling shape SLat:  25%|██▌       | 3/12 [00:38<01:54, 12.69s/it]Sampling shape SLat:  33%|███▎      | 4/12 [00:50<01:41, 12.73s/it]Sampling shape SLat:  42%|████▏     | 5/12 [01:03<01:29, 12.80s/it]Sampling shape SLat:  50%|█████     | 6/12 [01:16<01:17, 12.86s/it]Sampling shape SLat:  58%|█████▊    | 7/12 [01:29<01:04, 12.93s/it]Sampling shape SLat:  67%|██████▋   | 8/12 [01:42<00:51, 12.90s/it]Sampling shape SLat:  75%|███████▌  | 9/12 [01:56<00:39, 13.08s/it]Sampling shape SLat:  92%|█████████▏| 11/12 [02:02<00:08,  8.40s/it]Sampling shape SLat: 100%|██████████| 12/12 [02:08<00:00,  7.85s/it]Sampling shape SLat: 100%|██████████| 12/12 [02:08<00:00, 10.72s/it]
+Sampling texture SLat:   0%|          | 0/12 [00:00<?, ?it/s]Sampling texture SLat:  17%|█▋        | 2/12 [00:06<00:32,  3.30s/it]Sampling texture SLat:  25%|██▌       | 3/12 [00:13<00:41,  4.65s/it]Sampling texture SLat:  33%|███▎      | 4/12 [00:19<00:42,  5.27s/it]Sampling texture SLat:  42%|████▏     | 5/12 [00:25<00:39,  5.69s/it]Sampling texture SLat:  50%|█████     | 6/12 [00:32<00:35,  6.00s/it]Sampling texture SLat:  58%|█████▊    | 7/12 [00:39<00:31,  6.28s/it]Sampling texture SLat:  67%|██████▋   | 8/12 [00:45<00:25,  6.26s/it]Sampling texture SLat:  75%|███████▌  | 9/12 [00:51<00:18,  6.24s/it]Sampling texture SLat:  83%|████████▎ | 10/12 [00:58<00:12,  6.24s/it]Sampling texture SLat:  92%|█████████▏| 11/12 [01:04<00:06,  6.33s/it]Sampling texture SLat: 100%|██████████| 12/12 [01:08<00:00,  5.45s/it]Sampling texture SLat: 100%|██████████| 12/12 [01:08<00:00,  5.67s/it]
+
+Mesh: 3,431,764 vertices, 6,860,418 triangles
+Generation time: 600.6s
+
+Exporting with vertex colors (use --texture-size for PBR textures)...
+Saved: /Users/arnegleason/code/github.com/arnegleason/clive-dispenser/experiments/2026-12-12-multiview-reconstruction/sharper/trellis_left_1024_cascade.glb
+Saved: /Users/arnegleason/code/github.com/arnegleason/clive-dispenser/experiments/2026-12-12-multiview-reconstruction/sharper/trellis_left_1024_cascade.obj
+
+Total time: 600.6s generation + baking
+      682.90 real       267.55 user        16.77 sys
+         20807680000  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             3198359  page reclaims
+              988027  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  93  messages sent
+                 227  messages received
+                   0  signals received
+                5882  voluntary context switches
+              616184  involuntary context switches
+       5849250036110  instructions retired
+       1223070612557  cycles elapsed
+         27048624616  peak memory footprint

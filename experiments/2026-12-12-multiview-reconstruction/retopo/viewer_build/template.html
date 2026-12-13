@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clive · body B retopology viewer</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #6b6d70; overflow: hidden;
+    font: 14px/1.35 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; color: #f2f2f2; }
+  canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  #ui { position: fixed; top: 14px; left: 14px; background: rgba(30,31,33,.72); padding: 12px 14px;
+    border-radius: 10px; user-select: none; max-width: 330px; }
+  #label { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+  #sub { color: #c8c8c8; font-size: 12.5px; margin-bottom: 10px; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 7px; }
+  button { background: #3a3c40; color: #eee; border: 1px solid #55585d; border-radius: 6px;
+    padding: 5px 9px; font: inherit; font-size: 13px; cursor: pointer; }
+  button.on { background: #d9d4cb; color: #1d1d1d; border-color: #d9d4cb; }
+  #help { color: #b9b9b9; font-size: 12px; margin-top: 4px; }
+  #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: #eee; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="loading">Unpacking meshes…</div>
+<div id="ui" hidden>
+  <div id="label"></div>
+  <div id="sub"></div>
+  <div class="row" id="levels"></div>
+  <div class="row">
+    <button id="bw">Wireframe (W)</button>
+    <button id="bs">Flat shading (S)</button>
+    <button id="bf">Front view (F)</button>
+  </div>
+  <div id="help">Drag to rotate · scroll to zoom · right-drag or shift-drag to pan<br>
+    Keys 0–3: subdivision level · O: original scan mesh</div>
+</div>
+<script>
+"use strict";
+const DATA = /*DATA*/null;
+
+async function unpack(b64) {
+  const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const ds = new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return await new Response(ds).arrayBuffer();
+}
+
+const canvas = document.getElementById("c");
+const gl = canvas.getContext("webgl2", { antialias: true });
+if (!gl) document.getElementById("loading").textContent = "This browser has no WebGL2.";
+
+function shader(type, src) {
+  const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+function program(vs, fs) {
+  const p = gl.createProgram();
+  gl.attachShader(p, shader(gl.VERTEX_SHADER, vs)); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  return p;
+}
+const surf = program(`#version 300 es
+in vec3 pos; in vec3 nrm; uniform mat4 mv, proj; out vec3 vp; out vec3 vn;
+void main() { vec4 p = mv * vec4(pos, 1.0); vp = p.xyz; vn = mat3(mv) * nrm; gl_Position = proj * p; }`,
+`#version 300 es
+precision highp float; in vec3 vp; in vec3 vn; uniform int flat_; out vec4 o;
+void main() {
+  vec3 n = flat_ == 1 ? normalize(cross(dFdx(vp), dFdy(vp))) : normalize(vn);
+  if (!gl_FrontFacing && flat_ == 0) n = -n;
+  vec3 v = normalize(-vp);
+  if (dot(n, v) < 0.0) n = -n;
+  vec3 base = vec3(0.80, 0.76, 0.70);
+  vec3 L1 = normalize(vec3(-0.55, 0.65, 0.55)), L2 = normalize(vec3(0.75, 0.15, 0.45)), L3 = normalize(vec3(0.2, 0.55, -0.85));
+  float d = 0.78 * max(dot(n, L1), 0.0) + 0.30 * max(dot(n, L2), 0.0) + 0.38 * max(dot(n, L3), 0.0);
+  float hemi = 0.22 + 0.10 * n.y;
+  float spec = 0.10 * pow(max(dot(n, normalize(L1 + v)), 0.0), 24.0);
+  vec3 c = base * (hemi + d) + spec;
+  o = vec4(pow(c, vec3(1.0 / 1.12)), 1.0);
+}`);
+const line = program(`#version 300 es
+in vec3 pos; uniform mat4 mv, proj; void main() { gl_Position = proj * (mv * vec4(pos, 1.0)); gl_Position.z -= 0.0004 * gl_Position.w; }`,
+`#version 300 es
+precision highp float; out vec4 o; void main() { o = vec4(0.10, 0.16, 0.32, 1.0); }`);
+
+function normals(P, T) {
+  const N = new Float32Array(P.length);
+  for (let i = 0; i < T.length; i += 3) {
+    const a = 3 * T[i], b = 3 * T[i + 1], c = 3 * T[i + 2];
+    const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2];
+    const vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    for (const k of [a, b, c]) { N[k] += nx; N[k + 1] += ny; N[k + 2] += nz; }
+  }
+  for (let i = 0; i < N.length; i += 3) {
+    const l = Math.hypot(N[i], N[i + 1], N[i + 2]) || 1; N[i] /= l; N[i + 1] /= l; N[i + 2] /= l;
+  }
+  return N;
+}
+function upload(P, T, E) {
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  const buf = (target, data) => { const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, data, gl.STATIC_DRAW); return b; };
+  buf(gl.ARRAY_BUFFER, P);
+  for (const p of [surf, line]) { const l = gl.getAttribLocation(p, "pos"); if (l >= 0) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 3, gl.FLOAT, false, 0, 0); } }
+  buf(gl.ARRAY_BUFFER, normals(P, T));
+  const ln = gl.getAttribLocation(surf, "nrm"); gl.enableVertexAttribArray(ln); gl.vertexAttribPointer(ln, 3, gl.FLOAT, false, 0, 0);
+  const tri = buf(gl.ELEMENT_ARRAY_BUFFER, T);
+  gl.bindVertexArray(null);
+  const evao = gl.createVertexArray(); gl.bindVertexArray(evao);
+  buf(gl.ARRAY_BUFFER, P);
+  const lp = gl.getAttribLocation(line, "pos"); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 3, gl.FLOAT, false, 0, 0);
+  if (E) buf(gl.ELEMENT_ARRAY_BUFFER, E);
+  gl.bindVertexArray(null);
+  return { vao, evao, ntri: T.length, nedge: E ? E.length : 0 };
+}
+function dequant(buf, lo, hi) {
+  const q = new Uint16Array(buf), P = new Float32Array(q.length);
+  for (let i = 0; i < q.length; i++) { const k = i % 3; P[i] = lo[k] + (hi[k] - lo[k]) * q[i] / 65535; }
+  return P;
+}
+function fromQuads(Q) {          // a triangle is stored with its last corner repeated
+  const nq = Q.length / 4, T = new Uint32Array(nq * 6), keys = new Float64Array(nq * 4);
+  let t = 0, e = 0;
+  const nv = 1e7;   // edge key = smaller index * nv + larger index
+  for (let i = 0; i < Q.length; i += 4) {
+    const a = Q[i], b = Q[i + 1], c = Q[i + 2], d = Q[i + 3];
+    T[t++] = a; T[t++] = b; T[t++] = c;
+    if (d !== c) { T[t++] = a; T[t++] = c; T[t++] = d; }
+    const ring = d !== c ? [a, b, c, d] : [a, b, c];
+    for (let k = 0; k < ring.length; k++) {
+      const u = ring[k], v = ring[(k + 1) % ring.length];
+      keys[e++] = u < v ? u * nv + v : v * nv + u;
+    }
+  }
+  const K = keys.subarray(0, e).sort(); const E = new Uint32Array(e * 2); let m = 0;
+  for (let i = 0; i < e; i++) if (i === 0 || K[i] !== K[i - 1]) { E[m++] = Math.floor(K[i] / nv); E[m++] = K[i] % nv; }
+  return { T: T.subarray(0, t), E: E.subarray(0, m) };
+}
+
+const meshes = {}; let cur = "2", wire = false, flat = false;
+const st = { yaw: 0, pitch: 0.08, dist: 5.2, tx: 0, ty: 0, tz: 0 };
+function front() { st.yaw = 0; st.pitch = 0.08; st.dist = 5.2; st.tx = st.ty = st.tz = 0; draw(); }
+
+function mul(a, b) { const o = new Float32Array(16);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
+function draw() {
+  const w = canvas.clientWidth * devicePixelRatio, h = canvas.clientHeight * devicePixelRatio;
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  gl.viewport(0, 0, w, h); gl.clearColor(0.42, 0.43, 0.44, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  const m = meshes[cur]; if (!m) return;
+  const f = 1 / Math.tan(0.5 * 0.42), asp = w / h, n = 0.05, fa = 50;
+  const proj = new Float32Array([f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (fa + n) / (n - fa), -1, 0, 0, 2 * fa * n / (n - fa), 0]);
+  const cy = Math.cos(st.yaw), sy = Math.sin(st.yaw), cp = Math.cos(st.pitch), sp = Math.sin(st.pitch);
+  const R = new Float32Array([cy, sy * sp, -sy * cp, 0, 0, cp, sp, 0, sy, -cy * sp, cy * cp, 0, 0, 0, 0, 1]);
+  const T = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -st.tx, -st.ty, -st.tz, 1]);
+  const D = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -st.dist, 1]);
+  const mv = mul(D, mul(R, T));
+  gl.enable(gl.DEPTH_TEST);
+  gl.useProgram(surf);
+  gl.uniformMatrix4fv(gl.getUniformLocation(surf, "mv"), false, mv);
+  gl.uniformMatrix4fv(gl.getUniformLocation(surf, "proj"), false, proj);
+  gl.uniform1i(gl.getUniformLocation(surf, "flat_"), flat ? 1 : 0);
+  gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.ntri, gl.UNSIGNED_INT, 0);
+  if (wire && m.nedge) {
+    gl.useProgram(line);
+    gl.uniformMatrix4fv(gl.getUniformLocation(line, "mv"), false, mv);
+    gl.uniformMatrix4fv(gl.getUniformLocation(line, "proj"), false, proj);
+    gl.bindVertexArray(m.evao); gl.drawElements(gl.LINES, m.nedge, gl.UNSIGNED_INT, 0);
+  }
+  gl.bindVertexArray(null);
+}
+function setLevel(k) {
+  if (!meshes[k]) return; cur = k;
+  const d = DATA.meshes[k];
+  document.getElementById("label").textContent = d.title;
+  document.getElementById("sub").textContent = d.sub;
+  for (const b of document.querySelectorAll("#levels button")) b.classList.toggle("on", b.dataset.k === k);
+  draw();
+}
+function toggleWire() { wire = !wire; document.getElementById("bw").classList.toggle("on", wire); draw(); }
+function toggleFlat() { flat = !flat; document.getElementById("bs").classList.toggle("on", flat); draw(); }
+
+let drag = null;
+canvas.addEventListener("contextmenu", e => e.preventDefault());
+canvas.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener("pointerup", () => { drag = null; });
+canvas.addEventListener("pointermove", e => {
+  if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+  if (drag.pan) {
+    const s = st.dist * 0.0012, cy = Math.cos(st.yaw), sy = Math.sin(st.yaw), cp = Math.cos(st.pitch), sp = Math.sin(st.pitch);
+    st.tx -= (cy * dx - sy * sp * dy) * s; st.ty += cp * dy * s; st.tz -= (sy * dx + cy * sp * dy) * s;
+  } else { st.yaw += dx * 0.008; st.pitch = Math.max(-1.5, Math.min(1.5, st.pitch + dy * 0.008)); }
+  draw();
+});
+canvas.addEventListener("wheel", e => { e.preventDefault(); st.dist = Math.max(0.4, Math.min(20, st.dist * Math.exp(e.deltaY * 0.0012))); draw(); }, { passive: false });
+addEventListener("keydown", e => {
+  const k = e.key.toLowerCase();
+  if ("0123".includes(k) && k.length === 1) setLevel(k);
+  else if (k === "o") setLevel("o");
+  else if (k === "w") toggleWire();
+  else if (k === "s") toggleFlat();
+  else if (k === "f") front();
+});
+addEventListener("resize", draw);
+document.getElementById("bw").onclick = toggleWire;
+document.getElementById("bs").onclick = toggleFlat;
+document.getElementById("bf").onclick = front;
+
+(async () => {
+  for (const [k, d] of Object.entries(DATA.meshes)) {
+    const P = dequant(await unpack(d.pos), d.lo, d.hi);
+    let T, E = null;
+    if (d.quads) { const r = fromQuads(new Uint32Array(await unpack(d.quads))); T = r.T; E = r.E; }
+    else T = new Uint32Array(await unpack(d.tris));
+    meshes[k] = upload(P, T, E);
+    const b = document.createElement("button"); b.textContent = d.button; b.dataset.k = k; b.onclick = () => setLevel(k);
+    document.getElementById("levels").appendChild(b);
+  }
+  document.getElementById("loading").remove(); document.getElementById("ui").hidden = false;
+  // optional start state in the address, e.g. viewer.html#level=0&wire=1&yaw=0.6
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("wire") === "1") toggleWire();
+  if (h.get("flat") === "1") toggleFlat();
+  if (h.has("yaw")) st.yaw = +h.get("yaw");
+  if (h.has("pitch")) st.pitch = +h.get("pitch");
+  if (h.has("dist")) st.dist = +h.get("dist");
+  setLevel(h.get("level") || "2"); window.viewerReady = true;
+})().catch(err => { document.getElementById("loading").textContent = "Could not load: " + err; console.error(err); });
+</script>
+</body>
+</html>
